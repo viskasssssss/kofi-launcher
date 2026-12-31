@@ -1,0 +1,28 @@
+import { Theme } from "theme.slint";
+
+export component SettingsTab inherits Rectangle {
+    background: transparent;
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        padding: Theme.pad;
+        spacing: 8px;
+        alignment: start;
+
+        Text {
+            text: "Settings";
+            color: Theme.text-primary;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        Text {
+            text: "Settings are not available yet.";
+            color: Theme.text-secondary;
+            font-size: 13px;
+        }
+    }
+}

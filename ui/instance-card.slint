@@ -1,0 +1,58 @@
+import { Theme } from "theme.slint";
+
+export struct InstanceData {
+    name: string,
+    version: string,
+    loader: string,
+}
+
+export component InstanceCard inherits Rectangle {
+    in property <InstanceData> data;
+    in property <bool> selected: false;
+    callback clicked <=> touch.clicked;
+
+    border-radius: Theme.radius-medium;
+    background: root.selected ? Theme.bg-card-selected
+        : touch.has-hover ? Theme.bg-card-hover
+        : Theme.bg-card;
+    border-width: 1px;
+    border-color: root.selected ? Theme.border-card-selected : transparent;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: 56px;
+                height: 56px;
+                border-radius: 10px;
+                background: #3a3a4a;
+            }
+        }
+
+        Text {
+            text: root.data.name;
+            color: Theme.text-primary;
+            font-size: 13px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+
+        Text {
+            text: root.data.version + " • " + root.data.loader;
+            color: Theme.text-secondary;
+            font-size: 11px;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+    }
+}

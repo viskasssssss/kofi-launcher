@@ -1,0 +1,94 @@
+import { Theme } from "theme.slint";
+import { Sidebar } from "sidebar.slint";
+import { HomeTab } from "home-tab.slint";
+import { SettingsTab } from "settings-tab.slint";
+import { InstanceData } from "instance-card.slint";
+
+export { InstanceData }
+
+export component MainWindow inherits Window {
+    title: "Kofi";
+    min-width: 720px;
+    min-height: 420px;
+    preferred-width: 960px;
+    preferred-height: 600px;
+    background: Theme.bg-window;
+
+    in property <[InstanceData]> instances: [
+        { name: "Survival 1.21", version: "1.21.4", loader: "Fabric" },
+        { name: "Create Modpack", version: "1.20.1", loader: "Forge" },
+        { name: "Vanilla Snapshot", version: "25w02a", loader: "Vanilla" },
+        { name: "Tech Pack", version: "1.20.4", loader: "NeoForge" },
+        { name: "Skyblock", version: "1.19.2", loader: "Fabric" },
+    ];
+    in-out property <int> current-tab: 0;
+    in-out property <int> selected-index: -1;
+    in-out property <bool> signed-in: false;
+    in-out property <bool> signing-in: false;
+    in-out property <image> avatar;
+    in-out property <string> error-message: "";
+    callback instance-selected(int);
+    callback avatar-clicked();
+
+    HorizontalLayout {
+        padding: 6px;
+        spacing: 6px;
+
+        Sidebar {
+            current-tab: root.current-tab;
+            signed-in: root.signed-in;
+            signing-in: root.signing-in;
+            avatar: root.avatar;
+            tab-changed(tab) => { root.current-tab = tab; }
+            avatar-clicked => { root.avatar-clicked(); }
+        }
+
+        Rectangle {
+            background: Theme.bg-workspace;
+            border-radius: Theme.radius-large;
+            clip: true;
+
+            if root.current-tab == 0: HomeTab {
+                width: 100%;
+                height: 100%;
+                instances: root.instances;
+                selected-index <=> root.selected-index;
+                instance-selected(index) => { root.instance-selected(index); }
+            }
+
+            if root.current-tab == 1: SettingsTab {
+                width: 100%;
+                height: 100%;
+            }
+
+            if root.error-message != "": Rectangle {
+                x: 16px;
+                y: parent.height - self.height - 16px;
+                width: parent.width - 32px;
+                background: Theme.bg-error;
+                border-width: 1px;
+                border-color: Theme.border-error;
+                border-radius: Theme.radius-small;
+                clip: true;
+
+                VerticalLayout {
+                    padding: 10px;
+                    padding-left: 12px;
+                    padding-right: 12px;
+
+                    Text {
+                        text: root.error-message;
+                        color: Theme.text-error;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.error-message = ""; }
+                }
+            }
+        }
+    }
+}

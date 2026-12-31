@@ -1,0 +1,104 @@
+import { Icon, IconDisplay, IconSet } from "lucide.slint";
+import { Theme } from "theme.slint";
+
+component Avatar inherits Rectangle {
+    in property <bool> signed-in: false;
+    in property <bool> signing-in: false;
+    in property <image> avatar;
+    callback clicked <=> touch.clicked;
+
+    height: 40px;
+    border-radius: Theme.radius-small;
+    clip: true;
+    opacity: root.signing-in ? 0.5 : 1.0;
+    background: root.signed-in ? transparent
+        : touch.pressed ? Theme.bg-pressed
+        : touch.has-hover ? Theme.bg-hover
+        : Theme.bg-card;
+    border-width: root.signed-in ? 0px : 1px;
+    border-color: #34343f;
+
+    if root.signed-in: Image {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        source: root.avatar;
+    }
+
+    if !root.signed-in: IconDisplay {
+        icon: IconSet.UserRound;
+        size: 20px;
+        stroke: Theme.icon-muted;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+    }
+}
+
+component TabButton inherits Rectangle {
+    in property <Icon> icon;
+    in property <bool> active: false;
+    callback clicked <=> touch.clicked;
+
+    height: 40px;
+    border-radius: Theme.radius-small;
+    background: root.active ? Theme.bg-card-selected
+        : touch.pressed ? Theme.bg-pressed
+        : touch.has-hover ? Theme.bg-hover
+        : transparent;
+    border-width: 1px;
+    border-color: root.active ? Theme.border-card-selected : transparent;
+
+    IconDisplay {
+        icon: root.icon;
+        size: 20px;
+        stroke: root.active ? Theme.icon-active : Theme.icon-muted;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    in property <int> current-tab: 0;
+    in property <bool> signed-in: false;
+    in property <bool> signing-in: false;
+    in property <image> avatar;
+    callback tab-changed(int);
+    callback avatar-clicked();
+
+    width: 48px;
+    background: transparent;
+
+    VerticalLayout {
+        padding: 4px;
+        spacing: 6px;
+        alignment: start;
+
+        Avatar {
+            signed-in: root.signed-in;
+            signing-in: root.signing-in;
+            avatar: root.avatar;
+            clicked => { root.avatar-clicked(); }
+        }
+
+        TabButton {
+            icon: IconSet.House;
+            active: root.current-tab == 0;
+            clicked => { root.tab-changed(0); }
+        }
+
+        TabButton {
+            icon: IconSet.Settings;
+            active: root.current-tab == 1;
+            clicked => { root.tab-changed(1); }
+        }
+    }
+}
